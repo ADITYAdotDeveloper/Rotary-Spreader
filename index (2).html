@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Continuous Rotary Fabric Spreader — Simulator &amp; Efficiency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Mona+Sans:ital,wght@0,400..800;1,400..800&amp;family=Red+Hat+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: 'var(--bg)',
+            surface: 'var(--surface)',
+            'surface-elevated': 'var(--surface-elevated)',
+            'surface-track': 'var(--surface-track)',
+            blueprint: 'var(--blueprint)',
+            hairline: 'var(--border)',
+            ink: 'var(--text)',
+            'ink-secondary': 'var(--muted)',
+            'ink-muted': 'var(--ink-muted)',
+            ice: 'var(--ice)',
+            'glow-accent': '#93C5FD',
+            'glow-core': '#E0F2FE',
+            'cut-red': '#F87171',
+            studio: '#FBFBFD',
+            'studio-surface': '#F2F2F7',
+            'studio-elevated': '#E8E8ED',
+            'studio-track': '#F0F0F5',
+            'studio-hairline': '#DCDCE2',
+            carbon: '#111114',
+            'carbon-secondary': '#52525B',
+            'carbon-muted': '#71717A',
+            cobalt: '#0059B5',
+            'cobalt-deep': '#004494',
+            crimson: '#BA1A1A',
+          },
+          fontFamily: {
+            display: ['"Mona Sans"', 'sans-serif'],
+            headline: ['"Mona Sans"', 'sans-serif'],
+            title: ['"Mona Sans"', 'sans-serif'],
+            sans: ['"Commissioner"', 'sans-serif'],
+            body: ['"Commissioner"', 'sans-serif'],
+            label: ['"Commissioner"', 'sans-serif'],
+            mono: ['"Red Hat Mono"', 'monospace'],
+          },
+          fontSize: {
+            'hero-massive': ['104px', { lineHeight: '96px', letterSpacing: '-4px', fontWeight: '700' }],
+            'display-xl': ['60px', { lineHeight: '64px', letterSpacing: '-2px', fontWeight: '700' }],
+            'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.5px', fontWeight: '700' }],
+            'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '700' }],
+            'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-elevated: #E8E8ED;
+      --surface-track: #F0F0F5;
+      --blueprint: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --ink-muted: #71717A;
+      --pair1: #2563EB;
+      --pair2: #059669;
+      --pair3: #D97706;
+      --cut: #DC2626;
+      --ice: #2563EB;
+
+      --grid-line: #E2E8F0;
+      --svg-panel: #FFFFFF;
+      --svg-panel-border: #CBD5E1;
+      --svg-banner-bg: #EFF6FF;
+      --svg-banner-border: #BFDBFE;
+      --svg-ink: #0F172A;
+      --svg-ink-2: #334155;
+      --svg-muted: #64748B;
+      --svg-track: #CBD5E1;
+      --svg-track-dash: #64748B;
+      --svg-table: #CBD5E1;
+      --svg-table-leg: #E2E8F0;
+      --svg-table-stroke: #64748B;
+      --svg-drum: #FFFFFF;
+      --svg-roll: #E0E7FF;
+      --svg-rewind: #FEF3C7;
+      --svg-lay: #C7D2FE;
+      --svg-lay-text: #1E1B4B;
+      --svg-web-bg: #EEF2FF;
+      --svg-web-text: #3730A3;
+      --svg-lane-bg: #FFFFFF;
+      --svg-lane-rot-bg: #ECFDF5;
+      --svg-emerald: #047857;
+      --svg-amber: #B45309;
+      --svg-red: #DC2626;
+      --svg-indigo: #4F46E5;
+    }
+
+    html.dark {
+      --bg: #09090B;
+      --surface: #111114;
+      --surface-elevated: #18181D;
+      --surface-track: #141418;
+      --blueprint: #0E0E12;
+      --border: #24242B;
+      --text: #F5F5F7;
+      --muted: #A1A1AA;
+      --ink-muted: #71717A;
+      --pair1: #3B82F6;
+      --pair2: #10B981;
+      --pair3: #F59E0B;
+      --cut: #F87171;
+      --ice: #93C5FD;
+
+      --grid-line: #1C1D24;
+      --svg-panel: #141418;
+      --svg-panel-border: #27272A;
+      --svg-banner-bg: #141722;
+      --svg-banner-border: #25324B;
+      --svg-ink: #F5F5F7;
+      --svg-ink-2: #E4E4E7;
+      --svg-muted: #A1A1AA;
+      --svg-track: #27272A;
+      --svg-track-dash: #71717A;
+      --svg-table: #27272A;
+      --svg-table-leg: #18181B;
+      --svg-table-stroke: #71717A;
+      --svg-drum: #27272A;
+      --svg-roll: #1E293B;
+      --svg-rewind: #272018;
+      --svg-lay: #312E81;
+      --svg-lay-text: #E0E7FF;
+      --svg-web-bg: #171928;
+      --svg-web-text: #A5B4FC;
+      --svg-lane-bg: #18181B;
+      --svg-lane-rot-bg: #0F1F1A;
+      --svg-emerald: #6EE7B7;
+      --svg-amber: #FCD34D;
+      --svg-red: #FCA5A5;
+      --svg-indigo: #818CF8;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Commissioner", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display { font-family: "Mona Sans", sans-serif; }
+    .mono { font-family: "Red Hat Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blueprint);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: "Red Hat Mono", monospace;
+    }
+    .badge-idle {
+      background: rgba(37, 99, 235, 0.10);
+      border-color: rgba(37, 99, 235, 0.28);
+      color: #1D4ED8;
+    }
+    html.dark .badge-idle {
+      background: rgba(147, 197, 253, 0.12);
+      border-color: rgba(147, 197, 253, 0.28);
+      color: #93C5FD;
+    }
+    .badge-live {
+      background: rgba(5, 150, 105, 0.10);
+      border-color: rgba(5, 150, 105, 0.30);
+      color: #047857;
+    }
+    html.dark .badge-live {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+    .badge-pause {
+      background: rgba(217, 119, 6, 0.12);
+      border-color: rgba(217, 119, 6, 0.32);
+      color: #B45309;
+    }
+    html.dark .badge-pause {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+    }
+    .badge-cut {
+      background: rgba(220, 38, 38, 0.10);
+      border-color: rgba(220, 38, 38, 0.30);
+      color: #B91C1C;
+    }
+    html.dark .badge-cut {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #FCA5A5;
+    }
+
+    /* Buttons */
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--blueprint);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover:not(:disabled) { border-color: var(--muted); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ctrl-btn.primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .ctrl-btn.primary:hover:not(:disabled) { opacity: 0.9; }
+    .ctrl-btn.danger-soft {
+      background: rgba(220, 38, 38, 0.08);
+      color: #B91C1C;
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+    .ctrl-btn.danger-soft:hover:not(:disabled) {
+      background: rgba(220, 38, 38, 0.14);
+    }
+    html.dark .ctrl-btn.danger-soft {
+      background: rgba(248, 113, 113, 0.10);
+      color: #FCA5A5;
+      border-color: rgba(248, 113, 113, 0.28);
+    }
+    html.dark .ctrl-btn.danger-soft:hover:not(:disabled) {
+      background: rgba(248, 113, 113, 0.18);
+    }
+
+    /* Range sliders */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ice);
+      cursor: pointer;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+    }
+
+    /* Clamp Pair State Chips */
+    .state-chip {
+      font-size: 0.625rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: "Red Hat Mono", monospace;
+      letter-spacing: 0.04em;
+    }
+    .chip-hold { background: rgba(37, 99, 235, 0.12); color: #1D4ED8; }
+    .chip-cut-hold { background: rgba(220, 38, 38, 0.12); color: #B91C1C; }
+    .chip-open { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .chip-lock { background: rgba(5, 150, 105, 0.12); color: #047857; }
+    html.dark .chip-hold { background: rgba(59, 130, 246, 0.18); color: #93C5FD; }
+    html.dark .chip-cut-hold { background: rgba(248, 113, 113, 0.18); color: #FCA5A5; }
+    html.dark .chip-open { background: #18181B; color: #A1A1AA; border: none; }
+    html.dark .chip-lock { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+
+    /* Tension bar */
+    .tension-bar-wrap {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .tension-bar-fill {
+      height: 100%;
+      width: 55%;
+      background: var(--ice);
+      transition: width 0.12s ease, background-color 0.2s ease;
+    }
+
+    /* Stage banner */
+    .stage-banner {
+      background: var(--blueprint);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ice);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 4-step Sequence Track */
+    .sync-step {
+      font-size: 0.7rem;
+      padding: 8px 10px;
+      text-align: left;
+      border-top: 2px solid var(--border);
+      background: var(--blueprint);
+      color: var(--muted);
+      line-height: 1.3;
+      border-radius: 0 0 6px 6px;
+      transition: all 0.18s ease;
+    }
+    .sync-step strong {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .sync-step.active {
+      border-top-color: var(--ice);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--text);
+    }
+    .sync-step.active strong { color: var(--ice); }
+    .sync-step.active.cut-phase {
+      border-top-color: var(--cut);
+      background: rgba(220, 38, 38, 0.09);
+      color: var(--cut);
+    }
+    .sync-step.active.cut-phase strong { color: var(--cut); }
+    html.dark .sync-step.active {
+      background: rgba(147, 197, 253, 0.10);
+    }
+    html.dark .sync-step.active.cut-phase {
+      background: rgba(248, 113, 113, 0.12);
+      color: #FCA5A5;
+    }
+    html.dark .sync-step.active.cut-phase strong { color: #FCA5A5; }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      background: var(--blueprint);
+      border: 1px solid var(--border);
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+
+    /* Asymmetric Efficiency View Styles */
+    .ambient-stage {
+      background: radial-gradient(50% 45% at 24% 34%, rgba(0, 89, 181, 0.06) 0%, rgba(248, 250, 252, 0) 100%);
+    }
+    html.dark .ambient-stage {
+      background: radial-gradient(50% 45% at 24% 34%, rgba(147, 197, 253, 0.08) 0%, rgba(9, 9, 11, 0) 100%);
+    }
+    html.dark .hero-glow {
+      text-shadow: 0 0 56px rgba(147, 197, 253, 0.25);
+    }
+    .track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 9999px;
+      transition: width 0.04s linear;
+    }
+    .track-runner {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+    }
+    html.dark .runner-glow {
+      box-shadow: 0 0 18px rgba(147, 197, 253, 0.55), 0 0 4px rgba(224, 242, 254, 0.8);
+    }
+    html.dark .bar-glow {
+      box-shadow: 0 0 16px rgba(147, 197, 253, 0.32);
+    }
+    .track-state-label {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    /* View transitions */
+    .view-panel {
+      animation: fadePanel 0.2s ease;
+    }
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-pill-active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-ink min-h-screen">
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4">
+
+    <!-- UNIFIED TOP HEADER & VIEW SWITCHER -->
+    <header class="bg-surface border border-hairline rounded-2xl px-5 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+          <span id="headerEyebrow" class="mono text-[11px] uppercase tracking-widest text-ice font-semibold">Interactive Kinematics Simulator</span>
+          <span class="badge badge-idle" id="heroStatusPill">READY</span>
+        </div>
+        <h1 id="headerTitle" class="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-ink">
+          Continuous Rotary Clamp-Based Fabric Spreader
+        </h1>
+      </div>
+
+      <nav aria-label="Simulator views and actions" class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <!-- View Switcher: Simulator <-> Efficiency -->
+        <div class="inline-flex items-center rounded-full border border-hairline bg-blueprint p-1 gap-1" role="tablist" aria-label="View mode">
+          <button type="button" id="tabSimulator" role="tab" aria-selected="true" class="nav-pill-active inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Simulator</span>
+          </button>
+          <button type="button" id="tabEfficiency" role="tab" aria-selected="false" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink transition-all duration-150 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 9l-5 5-4-4-3 3"></path>
+            </svg>
+            <span>Efficiency</span>
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button type="button" id="themeToggle" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-hairline bg-blueprint text-ink transition-all duration-150 hover:border-ice hover:text-ice cursor-pointer shrink-0">
+          <svg id="iconSun" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <!-- Primary Play/Pause Pill -->
+        <button type="button" id="btnHeroStart" class="shrink-0 inline-flex items-center justify-center gap-2.5 rounded-full bg-ink text-[var(--bg)] px-7 py-2.5 font-display text-sm sm:text-base font-bold tracking-wide whitespace-nowrap transition-all duration-200 hover:bg-ice hover:text-white dark:hover:text-slate-950 hover:scale-[1.02] active:scale-[0.99] shadow-[0_0_24px_rgba(37,99,235,0.28)] dark:shadow-[0_0_28px_rgba(147,197,253,0.38)] hover:shadow-[0_0_36px_rgba(37,99,235,0.45)] dark:hover:shadow-[0_0_40px_rgba(147,197,253,0.62)] cursor-pointer">
+          <svg id="heroStartIconPlay" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M4 2.5v11l9.5-5.5L4 2.5z"></path>
+          </svg>
+          <svg id="heroStartIconPause" class="w-3.5 h-3.5 shrink-0 hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="2.5" width="3.5" height="11" rx="1"></rect>
+            <rect x="9.5" y="2.5" width="3.5" height="11" rx="1"></rect>
+          </svg>
+          <span id="btnHeroStartText" class="whitespace-nowrap">Start</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- VIEW 1: ENGINEERING KINEMATICS SIMULATOR                   -->
+    <!-- ========================================================== -->
+    <div id="viewSimulator" class="view-panel space-y-4">
+
+      <!-- PRIMARY GRID: SIDE ELEVATION KINEMATICS + CONTROLS & STATE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- LEFT (9 cols): SIDE ELEVATION KINEMATICS DIAGRAM -->
+        <section class="lg:col-span-9 bg-surface border border-hairline rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-hairline">
+            <div class="flex items-center gap-3">
+              <h2 class="font-display text-sm sm:text-base font-bold uppercase tracking-wider text-ink">
+                Side Elevation Kinematics Diagram
+              </h2>
+              <span class="badge badge-idle" id="statusBadge">READY</span>
+            </div>
+            <span class="badge mono" id="rollerModeBadge">Rollers: Idle</span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="machineSvg" viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg" aria-label="Side elevation kinematics diagram">
+              <defs>
+                <pattern id="gridPat" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--grid-line)" stroke-width="0.7"></path>
+                </pattern>
+                <pattern id="fabricHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="var(--ice)" stroke-width="1" stroke-opacity="0.28"></line>
+                </pattern>
+                <marker id="arrDark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ice)"></path>
+                </marker>
+                <marker id="arrIndigo" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-indigo)"></path>
+                </marker>
+                <marker id="arrAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-amber)"></path>
+                </marker>
+              </defs>
+
+              <!-- Engineering Grid -->
+              <rect width="920" height="420" fill="var(--blueprint)"></rect>
+              <rect width="920" height="420" fill="url(#gridPat)"></rect>
+
+              <!-- Direction of Fabric Travel -->
+              <rect x="14" y="10" width="388" height="24" rx="4" fill="var(--svg-banner-bg)" stroke="var(--svg-banner-border)" stroke-width="1"></rect>
+              <text x="24" y="25.5" font-size="10" font-weight="700" fill="var(--ice)" letter-spacing="0.06em">DIRECTION OF FABRIC TRAVEL → (ONE-WAY, FACE-UP)</text>
+              <line x1="336" y1="22" x2="388" y2="22" stroke="var(--ice)" stroke-width="2" marker-end="url(#arrDark)"></line>
+
+              <!-- Unwinding Roll, Driven Winding/Rewind Drums, Tension Dancer & Positive Feed -->
+              <g id="feedSystem">
+                <path d="M 32 388 L 48 214 L 138 214 L 148 388" fill="none" stroke="var(--svg-table-stroke)" stroke-width="4" stroke-linejoin="round"></path>
+                <line x1="24" y1="388" x2="158" y2="388" stroke="var(--svg-track-dash)" stroke-width="5" stroke-linecap="round"></line>
+
+                <!-- Driven Winding / Rewind Cradle Drums -->
+                <g id="rewindDrumLeft" transform="translate(66, 206)">
+                  <circle r="10.5" fill="var(--svg-drum)" stroke="var(--svg-muted)" stroke-width="1.8"></circle>
+                  <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--svg-muted)" stroke-width="1.6"></line>
+                  <line x1="0" y1="-8" x2="0" y2="8" stroke="var(--svg-muted)" stroke-width="1.6"></line>
+                  <circle r="2.8" fill="var(--ice)"></circle>
+                </g>
+                <g id="rewindDrumRight" transform="translate(114, 206)">
+                  <circle r="10.5" fill="var(--svg-drum)" stroke="var(--svg-muted)" stroke-width="1.8"></circle>
+                  <line x1="-8" y1="0" x2="8" y2="0" stroke="var(--svg-muted)" stroke-width="1.6"></line>
+                  <line x1="0" y1="-8" x2="0" y2="8" stroke="var(--svg-muted)" stroke-width="1.6"></line>
+                  <circle r="2.8" fill="var(--ice)"></circle>
+                </g>
+                <rect x="54" y="222" width="72" height="36" rx="4" fill="var(--svg-panel)" stroke="var(--svg-panel-border)" stroke-width="0.8"></rect>
+                <text x="90" y="232" text-anchor="middle" font-size="8" font-weight="700" fill="var(--svg-ink-2)">Winding /</text>
+                <text x="90" y="241" text-anchor="middle" font-size="7.8" fill="var(--svg-muted)">Rewind Drums</text>
+                <text x="90" y="253" text-anchor="middle" font-size="7.4" font-weight="700" fill="var(--svg-amber)" id="drumDirLabel">IDLE</text>
+
+                <!-- Fabric Supply Roll -->
+                <g id="supplyRollGroup" transform="translate(90, 159)">
+                  <circle r="37" fill="var(--svg-roll)" stroke="var(--svg-indigo)" stroke-width="2"></circle>
+                  <circle id="rollOuterLayer" r="32" fill="none" stroke="var(--ice)" stroke-width="1.3" stroke-dasharray="7 4"></circle>
+                  <circle id="rollMidLayer" r="23" fill="none" stroke="var(--ice)" stroke-width="1.2" stroke-dasharray="5 4"></circle>
+                  <circle r="14" fill="none" stroke="var(--svg-indigo)" stroke-width="1.1" stroke-dasharray="4 4"></circle>
+                  <line x1="-30" y1="0" x2="30" y2="0" stroke="var(--svg-indigo)" stroke-width="1" opacity="0.4"></line>
+                  <line x1="0" y1="-30" x2="0" y2="30" stroke="var(--svg-indigo)" stroke-width="1" opacity="0.4"></line>
+                  <circle r="7" fill="var(--svg-ink-2)"></circle>
+                </g>
+                <path id="rollDirArc" d="M 55 128 A 45 45 0 0 1 118 122" fill="none" stroke="var(--svg-indigo)" stroke-width="1.6" marker-end="url(#arrIndigo)"></path>
+                <text x="90" y="99" text-anchor="middle" font-size="9" font-weight="700" fill="var(--svg-ink)">Supply Roll</text>
+                <text x="90" y="109" text-anchor="middle" font-size="7.8" fill="var(--svg-web-text)" id="rollActionLabel">Unwind / Payout</text>
+
+                <!-- Secondary Lower Rewind / Take-Up Core -->
+                <g id="lowerRewindGroup" transform="translate(90, 308)">
+                  <circle r="21" fill="var(--svg-rewind)" stroke="#F59E0B" stroke-width="1.8"></circle>
+                  <circle r="15" fill="none" stroke="var(--svg-amber)" stroke-width="1.2" stroke-dasharray="5 4"></circle>
+                  <line x1="-17" y1="0" x2="17" y2="0" stroke="var(--svg-amber)" stroke-width="1.4"></line>
+                  <line x1="0" y1="-17" x2="0" y2="17" stroke="var(--svg-amber)" stroke-width="1.4"></line>
+                  <circle r="5" fill="#F59E0B"></circle>
+                </g>
+                <line x1="79" y1="215" x2="72" y2="296" stroke="var(--svg-track-dash)" stroke-width="1.4" stroke-dasharray="3 2"></line>
+                <line x1="101" y1="215" x2="108" y2="296" stroke="var(--svg-track-dash)" stroke-width="1.4" stroke-dasharray="3 2"></line>
+                <text x="90" y="343" text-anchor="middle" font-size="8" font-weight="700" fill="var(--svg-amber)">Rewind Take-Up</text>
+                <text x="90" y="352" text-anchor="middle" font-size="7.2" fill="var(--svg-amber)">(Back-Tension)</text>
+
+                <!-- Spring-Loaded Pivoted Tension Dancer -->
+                <g id="tensionDancerGroup">
+                  <rect x="139" y="254" width="24" height="6" rx="2" fill="var(--svg-table-stroke)"></rect>
+                  <path id="dancerSpring" d="M 151 254 L 151 215" fill="none" stroke="var(--svg-amber)" stroke-width="1.8" stroke-linejoin="round"></path>
+                  <circle cx="144" cy="230" r="4" fill="var(--svg-drum)" stroke="var(--svg-ink)" stroke-width="1"></circle>
+                  <line id="dancerArm" x1="144" y1="230" x2="154" y2="188" stroke="var(--svg-amber)" stroke-width="3.2" stroke-linecap="round"></line>
+                  <g id="dancerRoller" transform="translate(154, 188)">
+                    <circle r="7.5" fill="#F59E0B" stroke="#FEF3C7" stroke-width="1.6"></circle>
+                    <line x1="-5" y1="0" x2="5" y2="0" stroke="#09090B" stroke-width="1.2"></line>
+                    <circle r="2.2" fill="#F5F5F7"></circle>
+                  </g>
+                  <text x="163" y="274" text-anchor="middle" font-size="8" font-weight="700" fill="var(--svg-ink-2)">Tension</text>
+                  <text x="163" y="283" text-anchor="middle" font-size="7.5" fill="var(--svg-muted)">Dancer</text>
+                  <text x="163" y="294" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--svg-amber)" id="dancerTensionText">12.0 N</text>
+                </g>
+
+                <!-- Positive Feed Nip Rollers -->
+                <g id="feedRollTop" transform="translate(190, 171)">
+                  <circle r="8.5" fill="var(--svg-drum)" stroke="var(--svg-ink-2)" stroke-width="1.5"></circle>
+                  <line x1="-6" y1="0" x2="6" y2="0" stroke="var(--svg-ink)" stroke-width="1.5"></line>
+                  <line x1="0" y1="-6" x2="0" y2="6" stroke="var(--svg-ink)" stroke-width="1.5"></line>
+                  <circle r="2.2" fill="var(--ice)"></circle>
+                </g>
+                <g id="feedRollBot" transform="translate(190, 190)">
+                  <circle r="8.5" fill="var(--svg-drum)" stroke="var(--svg-ink-2)" stroke-width="1.5"></circle>
+                  <line x1="-6" y1="0" x2="6" y2="0" stroke="var(--svg-ink)" stroke-width="1.5"></line>
+                  <line x1="0" y1="-6" x2="0" y2="6" stroke="var(--svg-ink)" stroke-width="1.5"></line>
+                  <circle r="2.2" fill="var(--ice)"></circle>
+                </g>
+                <text x="190" y="154" text-anchor="middle" font-size="7.9" font-weight="700" fill="var(--svg-ink-2)">Pos. Feed</text>
+                <text x="190" y="210" text-anchor="middle" font-size="7.3" fill="var(--svg-muted)">Nip Drive</text>
+              </g>
+
+              <!-- Spreading Table -->
+              <g id="spreadingTable">
+                <rect x="242" y="244" width="554" height="14" rx="2" fill="var(--svg-table)" stroke="var(--svg-table-stroke)" stroke-width="1.5"></rect>
+                <rect x="260" y="258" width="12" height="130" fill="var(--svg-table-leg)" stroke="var(--svg-table-stroke)" stroke-width="1"></rect>
+                <rect x="513" y="258" width="12" height="130" fill="var(--svg-table-leg)" stroke="var(--svg-table-stroke)" stroke-width="1"></rect>
+                <rect x="766" y="258" width="12" height="130" fill="var(--svg-table-leg)" stroke="var(--svg-table-stroke)" stroke-width="1"></rect>
+                <line x1="16" y1="388" x2="904" y2="388" stroke="var(--svg-panel-border)" stroke-width="2"></line>
+                <text id="tableSpanLabel" x="519" y="276" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--svg-ink-2)">Spreading Table (4.0 m Working Span)</text>
+              </g>
+
+              <!-- Laid Fabric Stack -->
+              <g id="fabricLayGroup">
+                <rect id="fabricLayRect" x="264" y="230" width="496" height="14" fill="var(--svg-lay)" stroke="var(--svg-indigo)" stroke-width="1"></rect>
+                <rect id="fabricLayHatch" x="264" y="230" width="496" height="14" fill="url(#fabricHatch)"></rect>
+                <text id="layLabel" x="512" y="240" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--svg-lay-text)">Fabric Lay Stack (0 plies)</text>
+              </g>
+
+              <!-- Closed-Loop Rotary Path -->
+              <g id="rotaryLoopGroup">
+                <path d="M 278 156 L 768 156 A 84 84 0 0 1 768 324 L 278 324 A 84 84 0 0 1 278 156 Z" fill="none" stroke="var(--svg-track)" stroke-width="10" stroke-linecap="round"></path>
+                <path id="beltDashPath" d="M 278 156 L 768 156 A 84 84 0 0 1 768 324 L 278 324 A 84 84 0 0 1 278 156 Z" fill="none" stroke="var(--svg-track-dash)" stroke-width="2.8" stroke-dasharray="9 6"></path>
+
+                <text x="523" y="138" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--svg-ink)">UPPER WORKING PATH (Fabric Spreading →)</text>
+                <text x="523" y="346" text-anchor="middle" font-size="9.2" font-weight="700" fill="var(--svg-muted)">← LOWER RETURN PATH (Open Clamps Return)</text>
+
+                <!-- Left Drive Sprocket -->
+                <g id="leftPulleyGroup" transform="translate(278, 240)">
+                  <circle r="30" fill="var(--svg-panel)" stroke="var(--svg-muted)" stroke-width="3"></circle>
+                  <circle r="21" fill="none" stroke="var(--svg-table-stroke)" stroke-width="1.5" stroke-dasharray="5 5"></circle>
+                  <line x1="-22" y1="0" x2="22" y2="0" stroke="var(--svg-muted)" stroke-width="2"></line>
+                  <line x1="0" y1="-22" x2="0" y2="22" stroke="var(--svg-muted)" stroke-width="2"></line>
+                  <circle r="6" fill="var(--ice)"></circle>
+                </g>
+                <rect x="243" y="356" width="70" height="13" rx="3" fill="var(--svg-panel)"></rect>
+                <text x="278" y="366" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--svg-ink-2)">Drive Sprocket</text>
+
+                <!-- Right Idler / Tension Pulley -->
+                <g id="rightPulleyGroup" transform="translate(768, 240)">
+                  <circle r="30" fill="var(--svg-panel)" stroke="var(--svg-muted)" stroke-width="3"></circle>
+                  <circle r="21" fill="none" stroke="var(--svg-table-stroke)" stroke-width="1.5" stroke-dasharray="5 5"></circle>
+                  <line x1="-22" y1="0" x2="22" y2="0" stroke="var(--svg-muted)" stroke-width="2"></line>
+                  <line x1="0" y1="-22" x2="0" y2="22" stroke="var(--svg-muted)" stroke-width="2"></line>
+                  <circle r="6" fill="var(--ice)"></circle>
+                </g>
+                <text x="768" y="366" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--svg-ink-2)">Idler / Tension</text>
+
+                <!-- Servo Motor -->
+                <rect x="242" y="373" width="72" height="20" rx="4" fill="var(--svg-panel)" stroke="var(--svg-table-stroke)" stroke-width="1.2"></rect>
+                <text x="278" y="386" text-anchor="middle" font-size="7.8" font-weight="700" fill="var(--svg-ink)">Servo Motor</text>
+                <line x1="278" y1="373" x2="278" y2="270" stroke="var(--svg-track-dash)" stroke-width="2.2" stroke-dasharray="4 3"></line>
+
+                <!-- Grip & Release Zone Markers -->
+                <line x1="294" y1="146" x2="294" y2="200" stroke="var(--svg-emerald)" stroke-width="1.6" stroke-dasharray="3 2"></line>
+                <text x="300" y="114" font-size="8" font-weight="700" fill="var(--svg-emerald)">Grip Zone (C3/C4 Lock)</text>
+                <text x="300" y="123" font-size="7.4" fill="var(--svg-emerald)">After Cutter Position</text>
+
+                <line x1="752" y1="146" x2="752" y2="200" stroke="var(--svg-track-dash)" stroke-width="1.4" stroke-dasharray="3 2"></line>
+                <text x="748" y="114" text-anchor="end" font-size="8" font-weight="700" fill="var(--svg-ink-2)">Release at Cut Complete</text>
+                <text x="748" y="123" text-anchor="end" font-size="7.4" fill="var(--svg-muted)">(Zero Dwell Gap)</text>
+
+                <!-- Fabric Web Path -->
+                <path id="webFeedPath" d="M 127 159 Q 140 184 154 188 L 190 181 L 294 181" fill="none" stroke="var(--svg-indigo)" stroke-width="3.2" stroke-linecap="round"></path>
+                <path id="webFeedTicks" d="M 127 159 Q 140 184 154 188 L 190 181 L 294 181" fill="none" stroke="#E0E7FF" stroke-width="1.5" stroke-dasharray="4 7" stroke-linecap="round"></path>
+
+                <line id="activeFabricLine" x1="294" y1="181" x2="294" y2="181" stroke="var(--svg-indigo)" stroke-width="3.4" stroke-linecap="round"></line>
+                <line id="activeFabricTicks" x1="294" y1="181" x2="294" y2="181" stroke="#E0E7FF" stroke-width="1.5" stroke-dasharray="4 7" stroke-linecap="round"></line>
+
+                <!-- Cutter Assembly -->
+                <g id="cutterGroup" transform="translate(246, 134)">
+                  <line x1="-14" y1="6" x2="14" y2="6" stroke="var(--svg-table-stroke)" stroke-width="4" stroke-linecap="round"></line>
+                  <g id="cutterCarriage">
+                    <rect x="-10" y="-8" width="20" height="22" rx="3" fill="#EF4444" stroke="var(--svg-red)" stroke-width="1.2"></rect>
+                    <polygon id="knifeBlade" points="-4.5,14 4.5,14 0,29" fill="#F87171" stroke="var(--svg-red)" stroke-width="0.9"></polygon>
+                    <text x="0" y="-14" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--svg-red)">Cutter</text>
+                  </g>
+                </g>
+                <text x="246" y="92" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--svg-red)">Upstream of</text>
+                <text x="246" y="101" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--svg-red)">C3 / C4 Grip</text>
+
+                <!-- Dynamic Clamps -->
+                <g id="clampsLayer"></g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stage-banner" id="stageBanner">
+            <div class="text-ink-secondary">
+              <strong id="stageTitle" class="text-ink">Initial State — Ready</strong> — <span id="stageDesc">C1+C2 hold the leading edge at the grip zone. Click Start to run the synchronized spreading cycle.</span>
+            </div>
+            <span class="badge badge-idle mono" id="handoverBadge">Idle</span>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2" id="syncStrip">
+            <div class="sync-step" data-phase="0"><strong>1. Grip &amp; Advance</strong>Pulling pair drives fabric</div>
+            <div class="sync-step" data-phase="1"><strong>2. Incoming Lock</strong>Next pair grips at zone</div>
+            <div class="sync-step" data-phase="2"><strong>3. Cut (Held)</strong>Cutter runs; clamps stay locked</div>
+            <div class="sync-step" data-phase="3"><strong>4. Sync Release</strong>Release at exact cut completion</div>
+          </div>
+        </section>
+
+        <!-- RIGHT (3 cols): CONTROLS & LIVE KINEMATIC STATE -->
+        <aside class="lg:col-span-3 bg-surface border border-hairline rounded-2xl p-4 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between pb-2.5 border-b border-hairline">
+              <span class="font-display text-xs font-bold uppercase tracking-wider text-ink">Controls &amp; State</span>
+              <span class="badge mono text-ink" id="cycleClock">0.0 s</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" class="ctrl-btn primary" id="btnStart">Start</button>
+              <button type="button" class="ctrl-btn" id="btnPause" disabled>Pause</button>
+              <button type="button" class="ctrl-btn danger-soft" id="btnReset">Reset</button>
+            </div>
+
+            <!-- Synced Lay Length Selector -->
+            <div class="space-y-1.5 pt-2 border-t border-hairline">
+              <div class="flex justify-between text-xs font-medium text-ink-secondary">
+                <span>Lay Length</span>
+                <span class="mono text-ink font-semibold" id="simLenReadout">4.0 m</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1" role="group" aria-label="Simulator lay length">
+                <button type="button" class="len-btn ctrl-btn py-1.5 px-1 text-[11px]" data-len="2">2m</button>
+                <button type="button" class="len-btn ctrl-btn py-1.5 px-1 text-[11px] primary" data-len="4">4m</button>
+                <button type="button" class="len-btn ctrl-btn py-1.5 px-1 text-[11px]" data-len="6">6m</button>
+                <button type="button" class="len-btn ctrl-btn py-1.5 px-1 text-[11px]" data-len="8">8m</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-2 border-t border-hairline">
+              <div class="flex justify-between text-xs font-medium text-ink-secondary">
+                <span>Rotary Speed</span>
+                <span class="mono text-ink font-semibold" id="speedReadout">60 m/min</span>
+              </div>
+              <input type="range" id="speedSlider" min="15" max="90" step="1" value="60">
+            </div>
+
+            <div class="space-y-1.5 pt-2 border-t border-hairline">
+              <div class="flex justify-between text-xs font-medium text-ink-secondary">
+                <span>Fabric Tension (Dancer)</span>
+                <span class="mono text-ink font-semibold" id="tensionReadout">12.0 N</span>
+              </div>
+              <div class="tension-bar-wrap">
+                <div class="tension-bar-fill" id="tensionBar"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-hairline">
+              <div class="flex justify-between items-center text-xs font-medium text-ink-secondary">
+                <span>Clamp Pair States</span>
+                <span class="mono text-[11px] text-ink-secondary" id="cutStateLabel">Cutter: Parked</span>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-blueprint border border-hairline text-xs">
+                  <span class="flex items-center gap-2 font-semibold text-ink"><span class="w-2 h-2 rounded-full" style="background:#3B82F6"></span>C1 + C2</span>
+                  <span class="state-chip chip-hold" id="stateC12">GRIPPED</span>
+                </div>
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-blueprint border border-hairline text-xs">
+                  <span class="flex items-center gap-2 font-semibold text-ink"><span class="w-2 h-2 rounded-full" style="background:#10B981"></span>C3 + C4</span>
+                  <span class="state-chip chip-open" id="stateC34">RETURN (OPEN)</span>
+                </div>
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-md bg-blueprint border border-hairline text-xs">
+                  <span class="flex items-center gap-2 font-semibold text-ink"><span class="w-2 h-2 rounded-full" style="background:#F59E0B"></span>C5 + C6</span>
+                  <span class="state-chip chip-open" id="stateC56">RETURN (OPEN)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-hairline">
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Loop Angle</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="angleVal">0°</div>
+              </div>
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Plies Laid</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="plyVal">0</div>
+              </div>
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Cycle / Ply</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="cyclePerPlyVal">4.00 s</div>
+              </div>
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Output Rate</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="rateVal">900 /hr</div>
+              </div>
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Unwind Speed</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="unwindSpeedVal">0.0 m/m</div>
+              </div>
+              <div class="bg-blueprint border border-hairline rounded-md px-2.5 py-2">
+                <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Rewind Trim</div>
+                <div class="mono text-sm font-bold text-ink mt-0.5" id="rewindModeVal">Standby</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-ink-secondary leading-relaxed pt-2 border-t border-hairline">
+            Mechanical interlock: outgoing pair remains locked through cutting and releases at 100% cut completion.
+          </p>
+        </aside>
+      </div>
+
+      <!-- BOTTOM: TOP VIEW + LIVE COMPARISON -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section class="bg-surface border border-hairline rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-hairline">
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-ink">Top View — Synchronized Dual-Side Clamping</span>
+            <span class="badge">Common Drive Shaft</span>
+          </div>
+          <div class="svg-wrap">
+            <svg id="topViewSvg" viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg" aria-label="Top view showing synchronized left and right clamps">
+              <rect width="600" height="185" fill="var(--blueprint)"></rect>
+              <rect x="75" y="42" width="440" height="100" fill="var(--svg-web-bg)" stroke="var(--svg-indigo)" stroke-width="1.2" rx="2"></rect>
+              <line id="topFabricMotion" x1="75" y1="92" x2="515" y2="92" stroke="var(--svg-indigo)" stroke-width="2" stroke-dasharray="6 10" opacity="0.45"></line>
+              <text x="295" y="96" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--svg-web-text)" opacity="0.9">Fabric Web (Opposite Edges Clamped in Sync)</text>
+
+              <line x1="75" y1="30" x2="515" y2="30" stroke="var(--svg-track-dash)" stroke-width="4" stroke-linecap="round"></line>
+              <line x1="75" y1="154" x2="515" y2="154" stroke="var(--svg-track-dash)" stroke-width="4" stroke-linecap="round"></line>
+              <text x="295" y="18" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--svg-ink-2)">Near-Side Belt (Odd Clamps: C1, C3, C5)</text>
+              <text x="295" y="172" text-anchor="middle" font-size="8.4" font-weight="700" fill="var(--svg-ink-2)">Far-Side Belt (Even Clamps: C2, C4, C6)</text>
+
+              <line x1="75" y1="22" x2="75" y2="162" stroke="var(--svg-ink)" stroke-width="5"></line>
+              <circle cx="75" cy="30" r="6" fill="var(--ice)"></circle>
+              <circle cx="75" cy="154" r="6" fill="var(--ice)"></circle>
+              <text x="66" y="92" text-anchor="end" font-size="7.8" font-weight="700" fill="var(--svg-ink-2)" transform="rotate(-90 66 92)">Cross-Shaft</text>
+
+              <line x1="515" y1="26" x2="515" y2="158" stroke="var(--svg-track-dash)" stroke-width="3" stroke-dasharray="4 3"></line>
+
+              <line id="topCutLine" x1="60" y1="38" x2="60" y2="146" stroke="var(--svg-red)" stroke-width="2" stroke-dasharray="4 3"></line>
+              <text x="58" y="34" text-anchor="end" font-size="7.2" font-weight="700" fill="var(--svg-red)">Cut Line</text>
+
+              <line x1="90" y1="38" x2="90" y2="146" stroke="var(--svg-emerald)" stroke-width="1.5" stroke-dasharray="3 2"></line>
+              <text x="94" y="51" font-size="7.2" font-weight="700" fill="var(--svg-emerald)">Grip Zone</text>
+
+              <g id="topClampsLayer"></g>
+            </svg>
+          </div>
+        </section>
+
+        <section class="bg-surface border border-hairline rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-hairline">
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-ink whitespace-nowrap">Live Comparison</span>
+            <div class="flex items-center gap-2">
+              <span class="badge mono whitespace-nowrap" id="gainBadge">-59% cycle/ply</span>
+              <button type="button" id="btnOpenEfficiency" class="text-[11px] font-semibold text-ice hover:underline cursor-pointer whitespace-nowrap">Full Shift Report →</button>
+            </div>
+          </div>
+          <div class="svg-wrap">
+            <svg id="compareSvg" viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg" aria-label="Live comparison conventional vs rotary">
+              <rect width="600" height="185" fill="var(--blueprint)"></rect>
+
+              <text x="16" y="26" font-size="9.4" font-weight="700" fill="var(--svg-ink-2)">Conventional One-Way (Reciprocating Carriage)</text>
+              <text x="584" y="26" text-anchor="end" font-size="8.8" font-weight="700" fill="var(--svg-muted)" id="convStatusText">Ready</text>
+              <rect x="20" y="36" width="560" height="36" rx="6" fill="var(--svg-lane-bg)" stroke="var(--svg-panel-border)"></rect>
+              <line x1="36" y1="54" x2="564" y2="54" stroke="var(--svg-table-stroke)" stroke-width="2"></line>
+              <rect id="convProgressBar" x="36" y="49" width="0" height="10" rx="2" fill="var(--svg-indigo)" opacity="0.65"></rect>
+              <g id="convCarriage" transform="translate(36, 40)">
+                <rect width="34" height="28" rx="4" fill="var(--svg-drum)" stroke="var(--svg-muted)" stroke-width="1"></rect>
+                <text x="17" y="17" text-anchor="middle" font-size="8" font-weight="700" fill="var(--svg-ink)">CAR</text>
+              </g>
+              <text x="300" y="85" text-anchor="middle" font-size="8" fill="var(--svg-muted)">Forward spread + stop/cut dwell + empty dead-head return</text>
+
+              <line x1="20" y1="100" x2="580" y2="100" stroke="var(--border)" stroke-width="1"></line>
+
+              <text x="16" y="120" font-size="9.4" font-weight="700" fill="var(--svg-ink)">Continuous Rotary (Synchronized 3-Pair Loop)</text>
+              <text x="584" y="120" text-anchor="end" font-size="8.8" font-weight="700" fill="var(--svg-muted)" id="rotStatusText">Ready</text>
+              <rect x="20" y="130" width="560" height="38" rx="19" fill="var(--svg-lane-rot-bg)" stroke="#10B981" stroke-opacity="0.45"></rect>
+              <line x1="42" y1="142" x2="558" y2="142" stroke="var(--svg-emerald)" stroke-width="2" stroke-dasharray="6 4"></line>
+              <line x1="42" y1="158" x2="558" y2="158" stroke="var(--svg-track-dash)" stroke-width="1.5" stroke-dasharray="4 4"></line>
+              <g id="compRotPairs"></g>
+              <text x="300" y="180" text-anchor="middle" font-size="8" fill="var(--svg-emerald)">Upper path advances fabric while inactive pairs return open underneath</text>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-blueprint border border-hairline rounded-md px-3 py-2">
+              <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Conv. Plies</div>
+              <div class="mono text-sm font-bold text-ink-secondary mt-0.5" id="convPlyCount">0</div>
+            </div>
+            <div class="bg-blueprint border border-hairline rounded-md px-3 py-2">
+              <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Rotary Plies</div>
+              <div class="mono text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" id="rotPlyCount">0</div>
+            </div>
+            <div class="bg-blueprint border border-hairline rounded-md px-3 py-2">
+              <div class="mono text-[10px] uppercase tracking-wider text-ink-secondary">Model Speedup</div>
+              <div class="mono text-sm font-bold text-ice mt-0.5" id="speedupVal">2.44×</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VIEW 2: ASYMMETRIC EDITORIAL EFFICIENCY COMPARISON         -->
+    <!-- ========================================================== -->
+    <div id="viewEfficiency" class="view-panel" hidden>
+      <div class="ambient-stage bg-surface border border-hairline rounded-2xl px-6 sm:px-10 py-8 sm:py-10 flex flex-col justify-between gap-10">
+
+        <!-- SUB-HEADER CONTROLS (Lay Length + Speed Sync + Reset) -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-hairline">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-cobalt dark:text-glow-accent uppercase tracking-widest">
+              Continuous Rotary Spreading
+            </span>
+            <h2 class="font-headline text-headline-lg text-ink text-balance">
+              Traditional 1-Way vs. Proposed Rotary Machine
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center rounded-full bg-blueprint p-1 gap-1 border border-hairline" id="lenGroup" role="group" aria-label="Efficiency lay length">
+              <button type="button" class="len-btn eff-len-btn rounded-full px-3.5 py-1 font-label text-label-md text-ink-secondary transition-colors duration-150 hover:text-ink cursor-pointer" data-len="2">2 m</button>
+              <button type="button" class="len-btn eff-len-btn active rounded-full px-3.5 py-1 font-label text-label-md bg-ink text-[var(--bg)] transition-colors duration-150 cursor-pointer" data-len="4">4 m</button>
+              <button type="button" class="len-btn eff-len-btn rounded-full px-3.5 py-1 font-label text-label-md text-ink-secondary transition-colors duration-150 hover:text-ink cursor-pointer" data-len="6">6 m</button>
+              <button type="button" class="len-btn eff-len-btn rounded-full px-3.5 py-1 font-label text-label-md text-ink-secondary transition-colors duration-150 hover:text-ink cursor-pointer" data-len="8">8 m</button>
+            </div>
+
+            <div class="flex items-center gap-2 rounded-full bg-blueprint border border-hairline px-3.5 py-1.5">
+              <span class="font-label text-label-sm text-ink-secondary whitespace-nowrap">Speed</span>
+              <input type="range" id="effSpeedSlider" min="15" max="90" step="1" value="60" class="w-20 sm:w-24">
+              <span class="font-mono text-mono-sm text-ink whitespace-nowrap" id="effSpeedReadout">60 m/min</span>
+            </div>
+
+            <button id="effToggleBtn" type="button" class="inline-flex items-center justify-center rounded-full bg-ink text-[var(--bg)] px-4 py-1.5 font-label text-label-md transition-opacity duration-150 hover:opacity-90 cursor-pointer">
+              <span>Pause</span>
+            </button>
+
+            <button id="effResetBtn" type="button" class="inline-flex items-center justify-center rounded-full bg-blueprint text-ink border border-hairline px-4 py-1.5 font-label text-label-md transition-colors duration-150 hover:border-ink-secondary cursor-pointer">
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PRIMARY IMPACT: Asymmetrical Editorial Storytelling -->
+        <section aria-label="7-Hour Shift Productivity Advantage" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-2">
+
+          <!-- Dominant Left Anchor -->
+          <div class="md:col-span-6 flex flex-col gap-3 pt-2">
+            <span class="font-label text-label-md text-ink-secondary uppercase tracking-widest">
+              Traditional Productive Cycle
+            </span>
+            <div class="font-display text-display-xl-mobile md:text-hero-massive text-ink hero-glow tabular-nums" id="heroProdPct">
+              48%
+            </div>
+            <p class="font-body text-body-md text-ink-secondary max-w-sm text-pretty" id="heroProdSub">
+              52% lost to cutting &amp; empty return vs. 100% continuous
+            </p>
+          </div>
+
+          <!-- Staggered Right Cluster -->
+          <div class="md:col-span-6 flex flex-col gap-8">
+            <div class="md:ml-auto md:w-5/6 pl-6 border-l border-hairline flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink-secondary uppercase tracking-wider">
+                Proposed Rotary Advantage
+              </span>
+              <div class="font-display text-display-xl-mobile md:text-display-lg text-cobalt-deep dark:text-glow-core tabular-nums" id="heroSpeedup">
+                2.44×
+              </div>
+              <p class="font-body text-body-md text-ink-secondary text-pretty" id="heroSpeedupSub">
+                6,300 vs. 2,583 plies in a 7-hour shift
+              </p>
+            </div>
+
+            <div class="md:mr-auto md:w-5/6 md:pl-8 flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-ink-secondary uppercase tracking-wider">
+                Extra Output per 7-Hr Shift
+              </span>
+              <div class="font-display text-display-xl-mobile md:text-display-xl text-cobalt dark:text-glow-accent tabular-nums" id="heroExtraPlies">
+                +3,717
+              </div>
+              <p class="font-body text-body-md text-ink-secondary text-pretty" id="heroExtraSub">
+                +14,868 m extra fabric at 4.0 m lay length
+              </p>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- CENTRE: Offset Horizontal Comparison Race -->
+        <section class="flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hairline">
+            <h3 class="font-title text-title-md text-ink">
+              Live Mechanical Cycle Comparison (<span id="lenHeading">4.0 m</span> Lay · <span id="speedHeading">60</span> m/min)
+            </h3>
+            <span class="font-mono text-mono-sm text-ink-secondary tabular-nums" id="shiftBadge">
+              7-Hr Shift: 2,583 vs 6,300 plies
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start pt-2">
+
+            <!-- LEFT: Traditional 1-Way -->
+            <div class="md:col-span-5 md:mt-4 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h4 class="font-title text-title-md text-ink">Traditional 1-Way</h4>
+                  <p class="font-label text-label-sm text-ink-secondary">
+                    Face-up · cut pause · empty dead-head return
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span class="font-mono text-mono-lg text-ink tabular-nums" id="scoreConv">0</span>
+                  <span class="font-label text-label-sm text-ink-secondary ml-1">plies</span>
+                </div>
+              </div>
+
+              <div class="relative h-10 rounded-full bg-surface-track border border-hairline overflow-hidden">
+                <div class="track-fill bg-carbon-secondary dark:bg-ink-secondary opacity-20" id="fillConv"></div>
+                <div class="track-runner z-10 bg-ink text-[var(--bg)] font-mono text-mono-sm" id="runConv">1</div>
+                <div class="track-state-label font-label text-label-sm text-ink-secondary" id="stateConv">Spreading →</div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between font-mono text-mono-sm text-ink-secondary tabular-nums">
+                  <span>Cycle Time</span>
+                  <span id="cycleConv">9.76 s/ply · 2,583 / shift</span>
+                </div>
+                <div class="flex h-2.5 rounded-full overflow-hidden bg-surface-elevated" id="barConv">
+                  <div class="bg-ink transition-all duration-300" id="segConvProd" style="width:47.8%"></div>
+                  <div class="bg-crimson dark:bg-cut-red transition-all duration-300" id="segConvCut" style="width:12.3%"></div>
+                  <div class="bg-carbon-muted dark:bg-ink-muted transition-all duration-300" id="segConvRet" style="width:39.9%"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 font-label text-label-sm text-ink-secondary">
+                  <span class="inline-flex items-center gap-1.5"><i class="inline-block w-2 h-2 rounded-full bg-ink"></i><span id="txtConvProd">4.7s spread</span></span>
+                  <span class="inline-flex items-center gap-1.5"><i class="inline-block w-2 h-2 rounded-full bg-crimson dark:bg-cut-red"></i><span id="txtConvCut">1.2s cut</span></span>
+                  <span class="inline-flex items-center gap-1.5"><i class="inline-block w-2 h-2 rounded-full bg-carbon-muted dark:bg-ink-muted"></i><span id="txtConvRet">3.9s empty return</span></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Proposed Rotary Model -->
+            <div class="md:col-span-6 md:col-start-7 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h4 class="font-title text-title-md text-cobalt-deep dark:text-glow-core">Proposed Rotary Model</h4>
+                  <p class="font-label text-label-sm text-ink-secondary">
+                    Face-up · flying cutter · zero empty return
+                  </p>
+                </div>
+                <div class="text-right">
+                  <span class="font-mono text-mono-lg text-cobalt dark:text-glow-accent tabular-nums" id="scoreRotC">0</span>
+                  <span class="font-label text-label-sm text-ink-secondary ml-1">plies</span>
+                </div>
+              </div>
+
+              <div class="relative h-10 rounded-full bg-surface-track border border-cobalt dark:border-hairline overflow-hidden">
+                <div class="track-fill bg-cobalt dark:bg-glow-accent opacity-20" id="fillRotC"></div>
+                <div class="track-runner z-10 bg-cobalt-deep text-studio dark:bg-glow-core dark:text-carbon font-mono text-mono-sm runner-glow" id="runRotC">R</div>
+                <div class="track-state-label font-label text-label-sm text-cobalt dark:text-glow-accent" id="stateRotC">Non-stop →</div>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between font-mono text-mono-sm text-cobalt dark:text-glow-accent tabular-nums">
+                  <span>Cycle Time</span>
+                  <span id="cycleRotC">4.00 s/ply · 6,300 / shift</span>
+                </div>
+                <div class="flex h-2.5 rounded-full overflow-hidden bg-surface-elevated" id="barRotC">
+                  <div class="bg-cobalt dark:bg-glow-accent bar-glow transition-all duration-300" id="segRotCProd" style="width:41.0%"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-5 font-label text-label-sm text-ink-secondary">
+                  <span class="inline-flex items-center gap-1.5"><i class="inline-block w-2 h-2 rounded-full bg-cobalt dark:bg-glow-accent"></i><span id="txtRotCProd">4.0s continuous spread</span></span>
+                  <span class="inline-flex items-center gap-1.5"><i class="inline-block w-2 h-2 rounded-full bg-hairline"></i><span id="txtRotCSaved">5.8s saved per ply</span></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+          <p class="font-label text-label-sm text-ink-secondary" id="effFooterModel">
+            Kinematic model: 60 m/min spreading · 80 m/min empty return · 1.5 m/s² accel · 1.2 s 1-way cut dwell · 7-hr shift (25,200 s).
+          </p>
+          <span class="font-label text-label-sm text-ink-secondary" id="effFooterUtil">
+            100% vs. 48% cycle utilization
+          </span>
+        </footer>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      // ==========================================================
+      // SHARED KINEMATIC MODEL & GLOBAL STATE
+      // ==========================================================
+      const CONV_RETURN_MS = 80 / 60; // 80 m/min empty return
+      const CONV_ACCEL = 1.5;         // m/s^2
+      const CONV_CUT_DWELL = 1.2;     // s
+      const SHIFT_SEC = 7 * 3600;     // 7-hr shift (25,200 s)
+
+      let activeView = 'simulator';   // 'simulator' | 'efficiency'
+      let layLen = 4.0;               // meters (2, 4, 6, 8)
+      let speedMMin = 60;             // m/min (15 - 90)
+
+      // Simulator state
+      let simRunning = false;
+      let simHasStarted = false;
+      let phase = 0;
+      let simTime = 0;
+      let fabricDispPx = 0;
+      let rollAngleDeg = 0;
+      let rewindAngleDeg = 0;
+      let rotPlies = 0;
+      let prevSubCycle = 0;
+      let releaseFlashTimer = 0;
+      let simConvTime = 0;
+      let simConvPlies = 0;
+
+      // Efficiency race state
+      let effRunning = true;
+      let effConv = { t: 0, plies: 0 };
+      let effRotC = { t: 0, plies: 0 };
+
+      let lastTs = null;
+
+      function computeModels(L = layLen, vMMin = speedMMin) {
+        const vs = vMMin / 60;
+        const dRampF = (vs * vs) / (2 * CONV_ACCEL);
+        const tFwd = 2 * dRampF >= L
+          ? 2 * Math.sqrt(L / CONV_ACCEL)
+          : 2 * (vs / CONV_ACCEL) + (L - 2 * dRampF) / vs;
+
+        const vr = CONV_RETURN_MS;
+        const dRampR = (vr * vr) / (2 * CONV_ACCEL);
+        const tRet = 2 * dRampR >= L
+          ? 2 * Math.sqrt(L / CONV_ACCEL)
+          : 2 * (vr / CONV_ACCEL) + (L - 2 * dRampR) / vr;
+
+        const tConv = tFwd + CONV_CUT_DWELL + tRet;
+        const tRot = L / vs;
+        return { tFwd, tRet, tConv, tRot, vs };
+      }
+
+      // ==========================================================
+      // LOOP GEOMETRY CONSTANTS (SIDE ELEVATION SVG)
+      // ==========================================================
+      const X_LEFT = 278;
+      const X_RIGHT = 768;
+      const STRAIGHT = X_RIGHT - X_LEFT; // 490 px
+      const Y_TOP = 156;
+      const Y_BOT = 324;
+      const R = (Y_BOT - Y_TOP) / 2;     // 84 px
+      const Y_MID = Y_TOP + R;           // 240 px
+      const ARC = Math.PI * R;
+      const PERIM = 2 * STRAIGHT + 2 * ARC;
+      const GRIP_ZONE_X = 294;
+      const START_OFFSET = (GRIP_ZONE_X - X_LEFT) / PERIM;
+
+      const PAIR_META = [
+        { id: 0, label: 'C1+C2', odd: 'C1', even: 'C2', color: '#2563EB', textColor: '#60A5FA', offset: START_OFFSET },
+        { id: 1, label: 'C3+C4', odd: 'C3', even: 'C4', color: '#059669', textColor: '#34D399', offset: START_OFFSET + 2 / 3 },
+        { id: 2, label: 'C5+C6', odd: 'C5', even: 'C6', color: '#D97706', textColor: '#FBBF24', offset: START_OFFSET + 1 / 3 }
+      ];
+      const LOCK_START = 0.78;
+      const CUT_START = 0.84;
+
+      // ==========================================================
+      // DOM REFERENCES
+      // ==========================================================
+      const tabSimulator = document.getElementById('tabSimulator');
+      const tabEfficiency = document.getElementById('tabEfficiency');
+      const viewSimulator = document.getElementById('viewSimulator');
+      const viewEfficiency = document.getElementById('viewEfficiency');
+      const btnOpenEfficiency = document.getElementById('btnOpenEfficiency');
+
+      const headerEyebrow = document.getElementById('headerEyebrow');
+      const headerTitle = document.getElementById('headerTitle');
+      const heroStatusPill = document.getElementById('heroStatusPill');
+      const btnHeroStart = document.getElementById('btnHeroStart');
+      const btnHeroStartText = document.getElementById('btnHeroStartText');
+      const heroStartIconPlay = document.getElementById('heroStartIconPlay');
+      const heroStartIconPause = document.getElementById('heroStartIconPause');
+
+      const themeToggle = document.getElementById('themeToggle');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+
+      // Simulator refs
+      const clampsLayer = document.getElementById('clampsLayer');
+      const topClampsLayer = document.getElementById('topClampsLayer');
+      const compRotPairs = document.getElementById('compRotPairs');
+
+      const supplyRollGroup = document.getElementById('supplyRollGroup');
+      const rewindDrumLeft = document.getElementById('rewindDrumLeft');
+      const rewindDrumRight = document.getElementById('rewindDrumRight');
+      const lowerRewindGroup = document.getElementById('lowerRewindGroup');
+      const feedRollTop = document.getElementById('feedRollTop');
+      const feedRollBot = document.getElementById('feedRollBot');
+      const drumDirLabel = document.getElementById('drumDirLabel');
+      const rollActionLabel = document.getElementById('rollActionLabel');
+      const rollerModeBadge = document.getElementById('rollerModeBadge');
+      const tableSpanLabel = document.getElementById('tableSpanLabel');
+
+      const dancerArm = document.getElementById('dancerArm');
+      const dancerRoller = document.getElementById('dancerRoller');
+      const dancerSpring = document.getElementById('dancerSpring');
+      const dancerTensionText = document.getElementById('dancerTensionText');
+      const tensionReadout = document.getElementById('tensionReadout');
+      const tensionBar = document.getElementById('tensionBar');
+
+      const webFeedPath = document.getElementById('webFeedPath');
+      const webFeedTicks = document.getElementById('webFeedTicks');
+      const activeFabricLine = document.getElementById('activeFabricLine');
+      const activeFabricTicks = document.getElementById('activeFabricTicks');
+      const topFabricMotion = document.getElementById('topFabricMotion');
+      const topCutLine = document.getElementById('topCutLine');
+
+      const fabricLayRect = document.getElementById('fabricLayRect');
+      const fabricLayHatch = document.getElementById('fabricLayHatch');
+      const layLabel = document.getElementById('layLabel');
+
+      const beltDashPath = document.getElementById('beltDashPath');
+      const leftPulleyGroup = document.getElementById('leftPulleyGroup');
+      const rightPulleyGroup = document.getElementById('rightPulleyGroup');
+      const knifeBlade = document.getElementById('knifeBlade');
+      const cutterCarriage = document.getElementById('cutterCarriage');
+
+      const statusBadge = document.getElementById('statusBadge');
+      const handoverBadge = document.getElementById('handoverBadge');
+      const stageBanner = document.getElementById('stageBanner');
+      const stageTitle = document.getElementById('stageTitle');
+      const stageDesc = document.getElementById('stageDesc');
+      const syncSteps = Array.from(document.querySelectorAll('.sync-step'));
+
+      const btnStart = document.getElementById('btnStart');
+      const btnPause = document.getElementById('btnPause');
+      const btnReset = document.getElementById('btnReset');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedReadout = document.getElementById('speedReadout');
+      const simLenReadout = document.getElementById('simLenReadout');
+
+      const cycleClock = document.getElementById('cycleClock');
+      const angleVal = document.getElementById('angleVal');
+      const plyVal = document.getElementById('plyVal');
+      const cyclePerPlyVal = document.getElementById('cyclePerPlyVal');
+      const rateVal = document.getElementById('rateVal');
+      const unwindSpeedVal = document.getElementById('unwindSpeedVal');
+      const rewindModeVal = document.getElementById('rewindModeVal');
+      const cutStateLabel = document.getElementById('cutStateLabel');
+
+      const stateChips = [
+        document.getElementById('stateC12'),
+        document.getElementById('stateC34'),
+        document.getElementById('stateC56')
+      ];
+
+      const convCarriage = document.getElementById('convCarriage');
+      const convProgressBar = document.getElementById('convProgressBar');
+      const convStatusText = document.getElementById('convStatusText');
+      const rotStatusText = document.getElementById('rotStatusText');
+      const convPlyCount = document.getElementById('convPlyCount');
+      const rotPlyCount = document.getElementById('rotPlyCount');
+      const speedupVal = document.getElementById('speedupVal');
+      const gainBadge = document.getElementById('gainBadge');
+
+      // Efficiency refs
+      const eff = {
+        lenHeading: document.getElementById('lenHeading'),
+        speedHeading: document.getElementById('speedHeading'),
+        shiftBadge: document.getElementById('shiftBadge'),
+        heroSpeedup: document.getElementById('heroSpeedup'),
+        heroSpeedupSub: document.getElementById('heroSpeedupSub'),
+        heroProdPct: document.getElementById('heroProdPct'),
+        heroProdSub: document.getElementById('heroProdSub'),
+        heroExtraPlies: document.getElementById('heroExtraPlies'),
+        heroExtraSub: document.getElementById('heroExtraSub'),
+        speedSlider: document.getElementById('effSpeedSlider'),
+        speedReadout: document.getElementById('effSpeedReadout'),
+        toggleBtn: document.getElementById('effToggleBtn'),
+        resetBtn: document.getElementById('effResetBtn'),
+        fillConv: document.getElementById('fillConv'),
+        runConv: document.getElementById('runConv'),
+        stateConv: document.getElementById('stateConv'),
+        scoreConv: document.getElementById('scoreConv'),
+        cycleConv: document.getElementById('cycleConv'),
+        segConvProd: document.getElementById('segConvProd'),
+        segConvCut: document.getElementById('segConvCut'),
+        segConvRet: document.getElementById('segConvRet'),
+        txtConvProd: document.getElementById('txtConvProd'),
+        txtConvCut: document.getElementById('txtConvCut'),
+        txtConvRet: document.getElementById('txtConvRet'),
+        fillRotC: document.getElementById('fillRotC'),
+        runRotC: document.getElementById('runRotC'),
+        stateRotC: document.getElementById('stateRotC'),
+        scoreRotC: document.getElementById('scoreRotC'),
+        cycleRotC: document.getElementById('cycleRotC'),
+        segRotCProd: document.getElementById('segRotCProd'),
+        txtRotCProd: document.getElementById('txtRotCProd'),
+        txtRotCSaved: document.getElementById('txtRotCSaved'),
+        footerModel: document.getElementById('effFooterModel'),
+        footerUtil: document.getElementById('effFooterUtil')
+      };
+
+      // ==========================================================
+      // SVG NODE BUILDERS
+      // ==========================================================
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      const sideNodes = PAIR_META.map(m => {
+        const g = svgEl('g');
+        const holdRing = svgEl('circle', {
+          cx: 0, cy: 19, r: 9,
+          fill: 'none', stroke: 'var(--svg-red)', 'stroke-width': 2.2,
+          opacity: 0
+        });
+        const jawLeft = svgEl('polygon', {
+          points: '-7,11 -1,11 -1,24 -4,24',
+          fill: 'var(--svg-ink-2)', stroke: 'var(--bg)', 'stroke-width': 0.7
+        });
+        const jawRight = svgEl('polygon', {
+          points: '1,11 7,11 4,24 1,24',
+          fill: 'var(--svg-ink-2)', stroke: 'var(--bg)', 'stroke-width': 0.7
+        });
+        const body = svgEl('rect', {
+          x: -17, y: -11, width: 34, height: 22, rx: 5,
+          fill: m.color, stroke: 'var(--svg-ink)', 'stroke-width': 1.6
+        });
+        const txt = svgEl('text', {
+          x: 0, y: 3, 'text-anchor': 'middle',
+          'font-size': 8.2, 'font-weight': 700, fill: '#FFFFFF'
+        });
+        txt.textContent = m.label;
+        const stateTag = svgEl('text', {
+          x: 0, y: -15, 'text-anchor': 'middle',
+          'font-size': 7, 'font-weight': 700, fill: 'var(--svg-ink-2)'
+        });
+        g.append(holdRing, jawLeft, jawRight, body, txt, stateTag);
+        clampsLayer.appendChild(g);
+        return { g, holdRing, jawLeft, jawRight, body, stateTag };
+      });
+
+      const topNodes = PAIR_META.map(m => {
+        const g = svgEl('g');
+        const bar = svgEl('line', { x1: 0, y1: 30, x2: 0, y2: 154, stroke: m.textColor, 'stroke-width': 1.8, 'stroke-dasharray': '3 3', opacity: 0.75 });
+        const dotTop = svgEl('circle', { cx: 0, cy: 30, r: 9.5, fill: m.color, stroke: 'var(--svg-ink)', 'stroke-width': 1.6 });
+        const dotBot = svgEl('circle', { cx: 0, cy: 154, r: 9.5, fill: m.color, stroke: 'var(--svg-ink)', 'stroke-width': 1.6 });
+        const lblTop = svgEl('text', { x: 0, y: 33, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: '#FFFFFF' });
+        lblTop.textContent = m.odd;
+        const lblBot = svgEl('text', { x: 0, y: 157, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: '#FFFFFF' });
+        lblBot.textContent = m.even;
+        g.append(bar, dotTop, dotBot, lblTop, lblBot);
+        topClampsLayer.appendChild(g);
+        return { g, bar, dotTop, dotBot, lblTop, lblBot };
+      });
+
+      const compNodes = PAIR_META.map(m => {
+        const g = svgEl('g');
+        const c = svgEl('circle', { r: 7.5, fill: m.color, stroke: '#F5F5F7', 'stroke-width': 1.4 });
+        const t = svgEl('text', { y: 2.8, 'text-anchor': 'middle', 'font-size': 6, 'font-weight': 700, fill: '#FFFFFF' });
+        t.textContent = m.odd;
+        g.append(c, t);
+        compRotPairs.appendChild(g);
+        return g;
+      });
+
+      function getLoopPoint(sNorm) {
+        const d = (((sNorm % 1) + 1) % 1) * PERIM;
+        if (d <= STRAIGHT) return { x: X_LEFT + d, y: Y_TOP, onUpper: true };
+        if (d <= STRAIGHT + ARC) {
+          const a = -Math.PI / 2 + ((d - STRAIGHT) / ARC) * Math.PI;
+          return { x: X_RIGHT + R * Math.cos(a), y: Y_MID + R * Math.sin(a), onUpper: false };
+        }
+        if (d <= 2 * STRAIGHT + ARC) return { x: X_RIGHT - (d - STRAIGHT - ARC), y: Y_BOT, onUpper: false };
+        const a = Math.PI / 2 + ((d - 2 * STRAIGHT - ARC) / ARC) * Math.PI;
+        return { x: X_LEFT + R * Math.cos(a), y: Y_MID + R * Math.sin(a), onUpper: false };
+      }
+
+      function buildSpringPath(x1, y1, x2, y2, coils = 6, amp = 5.5) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        let d = `M ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        const steps = coils * 2;
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const side = i % 2 === 1 ? amp : -amp;
+          d += ` L ${(x1 + dx * t + nx * side).toFixed(1)} ${(y1 + dy * t + ny * side).toFixed(1)}`;
+        }
+        return d + ` L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      }
+
+      // ==========================================================
+      // SHARED METRICS & SYNC HELPERS
+      // ==========================================================
+      function updateHeaderUI() {
+        if (activeView === 'simulator') {
+          headerEyebrow.textContent = 'Interactive Kinematics Simulator';
+          headerTitle.textContent = 'Continuous Rotary Clamp-Based Fabric Spreader';
+          if (simRunning) {
+            heroStatusPill.textContent = 'RUNNING';
+            heroStatusPill.className = 'badge badge-live';
+            btnHeroStartText.textContent = 'Pause';
+            heroStartIconPlay.classList.add('hidden');
+            heroStartIconPause.classList.remove('hidden');
+          } else if (simHasStarted) {
+            heroStatusPill.textContent = 'PAUSED';
+            heroStatusPill.className = 'badge badge-pause';
+            btnHeroStartText.textContent = 'Resume';
+            heroStartIconPlay.classList.remove('hidden');
+            heroStartIconPause.classList.add('hidden');
+          } else {
+            heroStatusPill.textContent = 'READY';
+            heroStatusPill.className = 'badge badge-idle';
+            btnHeroStartText.textContent = 'Start';
+            heroStartIconPlay.classList.remove('hidden');
+            heroStartIconPause.classList.add('hidden');
+          }
+        } else {
+          headerEyebrow.textContent = 'Shift Productivity & Cycle Efficiency';
+          headerTitle.textContent = 'Rotary Spreader — Efficiency Comparison';
+          if (effRunning) {
+            heroStatusPill.textContent = 'LIVE RACE';
+            heroStatusPill.className = 'badge badge-live';
+            btnHeroStartText.textContent = 'Pause';
+            heroStartIconPlay.classList.add('hidden');
+            heroStartIconPause.classList.remove('hidden');
+          } else {
+            heroStatusPill.textContent = 'PAUSED';
+            heroStatusPill.className = 'badge badge-pause';
+            btnHeroStartText.textContent = 'Play';
+            heroStartIconPlay.classList.remove('hidden');
+            heroStartIconPause.classList.add('hidden');
+          }
+        }
+      }
+
+      function updateAllStaticMetrics() {
+        const m = computeModels();
+        const speedup = m.tConv / m.tRot;
+        const pct = Math.round(((m.tConv - m.tRot) / m.tConv) * 100);
+        const pConv = Math.round(SHIFT_SEC / m.tConv);
+        const pRotC = Math.round(SHIFT_SEC / m.tRot);
+        const extraPlies = pRotC - pConv;
+        const extraMeters = Math.round(extraPlies * layLen);
+        const wastePct = Math.round(((CONV_CUT_DWELL + m.tRet) / m.tConv) * 100);
+        const prodPct = 100 - wastePct;
+
+        // Simulator static metrics
+        speedReadout.textContent = `${speedMMin} m/min`;
+        simLenReadout.textContent = `${layLen.toFixed(1)} m`;
+        tableSpanLabel.textContent = `Spreading Table (${layLen.toFixed(1)} m Working Span)`;
+        cyclePerPlyVal.textContent = `${m.tRot.toFixed(2)} s`;
+        rateVal.textContent = `${Math.round(3600 / m.tRot)} /hr`;
+        speedupVal.textContent = `${speedup.toFixed(2)}×`;
+        gainBadge.textContent = pct >= 0 ? `-${pct}% cycle/ply` : `+${Math.abs(pct)}% cycle/ply`;
+
+        // Efficiency static metrics
+        eff.speedSlider.value = String(speedMMin);
+        eff.speedReadout.textContent = `${speedMMin} m/min`;
+        eff.lenHeading.textContent = `${layLen.toFixed(1)} m`;
+        eff.speedHeading.textContent = `${speedMMin}`;
+        eff.shiftBadge.textContent = `7-Hr Shift: ${pConv.toLocaleString()} vs ${pRotC.toLocaleString()} plies`;
+
+        eff.heroSpeedup.textContent = `${speedup.toFixed(2)}×`;
+        eff.heroSpeedupSub.textContent = `${pRotC.toLocaleString()} vs. ${pConv.toLocaleString()} plies in a 7-hour shift`;
+        eff.heroProdPct.textContent = `${prodPct}%`;
+        eff.heroProdSub.textContent = `${wastePct}% lost to cutting & empty return vs. 100% continuous`;
+        eff.heroExtraPlies.textContent = `${extraPlies >= 0 ? '+' : ''}${extraPlies.toLocaleString()}`;
+        eff.heroExtraSub.textContent = `${extraMeters >= 0 ? '+' : ''}${extraMeters.toLocaleString()} m extra fabric at ${layLen.toFixed(1)} m lay length`;
+
+        eff.cycleConv.textContent = `${m.tConv.toFixed(2)} s/ply · ${pConv.toLocaleString()} / shift`;
+        eff.segConvProd.style.width = `${((m.tFwd / m.tConv) * 100).toFixed(1)}%`;
+        eff.segConvCut.style.width = `${((CONV_CUT_DWELL / m.tConv) * 100).toFixed(1)}%`;
+        eff.segConvRet.style.width = `${((m.tRet / m.tConv) * 100).toFixed(1)}%`;
+        eff.txtConvProd.textContent = `${m.tFwd.toFixed(1)}s spread`;
+        eff.txtConvCut.textContent = `${CONV_CUT_DWELL.toFixed(1)}s cut`;
+        eff.txtConvRet.textContent = `${m.tRet.toFixed(1)}s empty return`;
+
+        const savedSec = m.tConv - m.tRot;
+        const rotBarPct = Math.min(100, (m.tRot / m.tConv) * 100);
+        eff.cycleRotC.textContent = `${m.tRot.toFixed(2)} s/ply · ${pRotC.toLocaleString()} / shift`;
+        eff.segRotCProd.style.width = `${rotBarPct.toFixed(1)}%`;
+        eff.txtRotCProd.textContent = `${m.tRot.toFixed(1)}s continuous spread`;
+        eff.txtRotCSaved.textContent = `${savedSec.toFixed(1)}s saved per ply`;
+
+        eff.footerModel.textContent = `Kinematic model: ${speedMMin} m/min spreading · 80 m/min empty return · 1.5 m/s² accel · 1.2 s 1-way cut dwell · 7-hr shift (25,200 s).`;
+        eff.footerUtil.textContent = `100% vs. ${prodPct}% cycle utilization`;
+
+        // Sync active button states across both views
+        document.querySelectorAll('.len-btn').forEach(btn => {
+          const isActive = Number(btn.dataset.len) === layLen;
+          if (btn.classList.contains('eff-len-btn')) {
+            btn.classList.toggle('active', isActive);
+            btn.classList.toggle('bg-ink', isActive);
+            btn.classList.toggle('text-[var(--bg)]', isActive);
+            btn.classList.toggle('text-ink-secondary', !isActive);
+          } else {
+            btn.classList.toggle('primary', isActive);
+          }
+        });
+
+        eff.toggleBtn.querySelector('span').textContent = effRunning ? 'Pause' : 'Play';
+        updateHeaderUI();
+      }
+
+      // ==========================================================
+      // VIEW SWITCHING
+      // ==========================================================
+      function switchView(target) {
+        activeView = target;
+        const isSim = target === 'simulator';
+        viewSimulator.hidden = !isSim;
+        viewEfficiency.hidden = isSim;
+
+        tabSimulator.setAttribute('aria-selected', String(isSim));
+        tabEfficiency.setAttribute('aria-selected', String(!isSim));
+
+        tabSimulator.classList.toggle('nav-pill-active', isSim);
+        tabSimulator.classList.toggle('text-ink-secondary', !isSim);
+        tabEfficiency.classList.toggle('nav-pill-active', !isSim);
+        tabEfficiency.classList.toggle('text-ink-secondary', isSim);
+
+        updateHeaderUI();
+        if (isSim) renderSimulator();
+        else renderEfficiencyRace();
+      }
+
+      tabSimulator.addEventListener('click', () => switchView('simulator'));
+      tabEfficiency.addEventListener('click', () => switchView('efficiency'));
+      btnOpenEfficiency.addEventListener('click', () => {
+        switchView('efficiency');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ==========================================================
+      // SIMULATOR RENDER
+      // ==========================================================
+      function computeMachineState() {
+        const totalSub = phase * 3;
+        const subIdx = Math.floor(totalSub) % 3;
+        const handoverFrac = totalSub % 1;
+
+        const outId = subIdx;
+        const inId = (subIdx + 1) % 3;
+        const retId = (subIdx + 2) % 3;
+
+        const isIncomingLocked = handoverFrac >= LOCK_START;
+        const isCutting = simRunning && handoverFrac >= CUT_START;
+        const cutProgress = handoverFrac >= CUT_START
+          ? Math.min(1, (handoverFrac - CUT_START) / (1 - CUT_START))
+          : 0;
+
+        const pairStates = PAIR_META.map(m => {
+          const s = (phase + m.offset) % 1;
+          const pt = getLoopPoint(s);
+          let status = 'OPEN';
+          if (m.id === outId) status = isCutting ? 'CUT_HOLD' : 'GRIPPED';
+          else if (m.id === inId && isIncomingLocked) status = isCutting ? 'CUT_HOLD' : 'LOCKED';
+          return { ...m, s, ...pt, status };
+        });
+
+        let phaseStep = 0;
+        if (releaseFlashTimer > 0 && handoverFrac < 0.09) phaseStep = 3;
+        else if (isCutting) phaseStep = 2;
+        else if (isIncomingLocked) phaseStep = 1;
+
+        let dancerDeflectPx = 0;
+        let tensionN = 12.0;
+        let rewindTrimActive = false;
+
+        if (simRunning) {
+          if (isCutting) {
+            dancerDeflectPx = 5.5 + Math.sin(cutProgress * Math.PI) * 5.0;
+            tensionN = 12.0 + Math.sin(cutProgress * Math.PI) * 4.8;
+            rewindTrimActive = true;
+          } else if (isIncomingLocked) {
+            dancerDeflectPx = 3.5;
+            tensionN = 13.8;
+          } else {
+            dancerDeflectPx = Math.sin(simTime * 5.0) * 1.6;
+            tensionN = 12.0 + Math.sin(simTime * 5.0) * 0.5;
+          }
+        }
+
+        return {
+          outId, inId, retId,
+          handoverFrac, isIncomingLocked, isCutting, cutProgress,
+          phaseStep, pairStates, dancerDeflectPx, tensionN, rewindTrimActive
+        };
+      }
+
+      function renderSimulator() {
+        const st = computeMachineState();
+        const deg = phase * 360;
+
+        beltDashPath.setAttribute('stroke-dashoffset', (-phase * PERIM).toFixed(1));
+        leftPulleyGroup.setAttribute('transform', `translate(${X_LEFT}, ${Y_MID}) rotate(${(deg * 3).toFixed(1)})`);
+        rightPulleyGroup.setAttribute('transform', `translate(${X_RIGHT}, ${Y_MID}) rotate(${(deg * 3).toFixed(1)})`);
+
+        supplyRollGroup.setAttribute('transform', `translate(90, 159) rotate(${rollAngleDeg.toFixed(1)})`);
+        rewindDrumLeft.setAttribute('transform', `translate(66, 206) rotate(${(-rollAngleDeg * 2.1).toFixed(1)})`);
+        rewindDrumRight.setAttribute('transform', `translate(114, 206) rotate(${(-rollAngleDeg * 2.1).toFixed(1)})`);
+        lowerRewindGroup.setAttribute('transform', `translate(90, 308) rotate(${rewindAngleDeg.toFixed(1)})`);
+
+        const nipDeg = (fabricDispPx / 8.5) * (180 / Math.PI);
+        feedRollTop.setAttribute('transform', `translate(190, 171) rotate(${nipDeg.toFixed(1)})`);
+        feedRollBot.setAttribute('transform', `translate(190, 190) rotate(${(-nipDeg).toFixed(1)})`);
+
+        if (!simRunning) {
+          drumDirLabel.textContent = simHasStarted ? 'PAUSED' : 'IDLE';
+          rollActionLabel.textContent = 'Unwind / Payout';
+          rollerModeBadge.textContent = simHasStarted ? 'Rollers: Paused' : 'Rollers: Idle';
+          unwindSpeedVal.textContent = '0.0 m/m';
+          rewindModeVal.textContent = 'Standby';
+        } else if (st.rewindTrimActive) {
+          drumDirLabel.textContent = 'BACK-TENSION';
+          rollActionLabel.textContent = 'Tension Hold';
+          rollerModeBadge.textContent = 'Rollers: Rewind Trim';
+          unwindSpeedVal.textContent = `${(speedMMin * 0.25).toFixed(1)} m/m`;
+          rewindModeVal.textContent = 'Rewind Trim';
+        } else {
+          drumDirLabel.textContent = 'WIND / PAYOUT';
+          rollActionLabel.textContent = 'Unwinding →';
+          rollerModeBadge.textContent = 'Rollers: Payout';
+          unwindSpeedVal.textContent = `${speedMMin.toFixed(1)} m/m`;
+          rewindModeVal.textContent = 'Tensioning';
+        }
+
+        const pivotX = 144, pivotY = 230;
+        const dx = 154 + st.dancerDeflectPx * 0.35;
+        const dy = 188 + st.dancerDeflectPx;
+        dancerArm.setAttribute('x2', dx.toFixed(1));
+        dancerArm.setAttribute('y2', dy.toFixed(1));
+        dancerRoller.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+        dancerSpring.setAttribute('d', buildSpringPath(151, 254, (pivotX + dx) / 2, (pivotY + dy) / 2, 5, 5));
+        dancerTensionText.textContent = `${st.tensionN.toFixed(1)} N`;
+        tensionReadout.textContent = `${st.tensionN.toFixed(1)} N`;
+        const barPct = Math.min(100, Math.max(20, ((st.tensionN - 6) / 14) * 100));
+        tensionBar.style.width = `${barPct.toFixed(0)}%`;
+        tensionBar.style.backgroundColor = st.tensionN > 14.5 ? 'var(--svg-red)' : 'var(--ice)';
+
+        const feedPathD = `M 127 159 Q 140 184 ${dx.toFixed(1)} ${(dy - 7.5).toFixed(1)} L 190 181 L ${GRIP_ZONE_X} 181`;
+        webFeedPath.setAttribute('d', feedPathD);
+        webFeedTicks.setAttribute('d', feedPathD);
+        webFeedTicks.setAttribute('stroke-dashoffset', (-fabricDispPx).toFixed(1));
+
+        const outPair = st.pairStates[st.outId];
+        const pullEndX = Math.max(GRIP_ZONE_X, Math.min(X_RIGHT - 4, outPair.x));
+        activeFabricLine.setAttribute('x1', GRIP_ZONE_X);
+        activeFabricLine.setAttribute('x2', pullEndX.toFixed(1));
+        activeFabricTicks.setAttribute('x1', GRIP_ZONE_X);
+        activeFabricTicks.setAttribute('x2', pullEndX.toFixed(1));
+        activeFabricTicks.setAttribute('stroke-dashoffset', (-fabricDispPx).toFixed(1));
+        topFabricMotion.setAttribute('stroke-dashoffset', (-fabricDispPx * 0.9).toFixed(1));
+
+        const layH = Math.min(40, 8 + rotPlies * 2.2);
+        const layTopY = 244 - layH;
+        fabricLayRect.setAttribute('y', layTopY.toFixed(1));
+        fabricLayRect.setAttribute('height', layH.toFixed(1));
+        fabricLayHatch.setAttribute('y', layTopY.toFixed(1));
+        fabricLayHatch.setAttribute('height', layH.toFixed(1));
+        layLabel.setAttribute('y', (layTopY + layH / 2 + 3).toFixed(1));
+        layLabel.textContent = `Fabric Lay Stack (${rotPlies} ${rotPlies === 1 ? 'ply' : 'plies'})`;
+
+        let bladeDrop = 0;
+        if (st.isCutting) {
+          bladeDrop = Math.sin(st.cutProgress * Math.PI) * 20;
+          cutStateLabel.textContent = `Cutter: Cutting ${Math.round(st.cutProgress * 100)}%`;
+          cutStateLabel.style.color = 'var(--svg-red)';
+        } else {
+          cutStateLabel.textContent = simRunning ? 'Cutter: Ready' : 'Cutter: Parked';
+          cutStateLabel.style.color = 'var(--svg-muted)';
+        }
+        cutterCarriage.setAttribute('transform', 'translate(0, 0)');
+        knifeBlade.setAttribute('points', `-4.5,${(14 + bladeDrop).toFixed(1)} 4.5,${(14 + bladeDrop).toFixed(1)} 0,${(29 + bladeDrop).toFixed(1)}`);
+
+        st.pairStates.forEach((p, idx) => {
+          const sn = sideNodes[idx];
+          const isClosed = p.status !== 'OPEN';
+          const yOff = p.onUpper ? 2 : -14;
+          sn.g.setAttribute('transform', `translate(${p.x.toFixed(1)}, ${(p.y + yOff).toFixed(1)})`);
+
+          if (isClosed) {
+            sn.jawLeft.setAttribute('points', '-5.5,11 -0.6,11 -0.6,25 -3,25');
+            sn.jawRight.setAttribute('points', '0.6,11 5.5,11 3,25 0.6,25');
+          } else {
+            sn.jawLeft.setAttribute('points', '-10,11 -5,11 -8.5,24 -12,23');
+            sn.jawRight.setAttribute('points', '5,11 10,11 12,23 8.5,24');
+          }
+
+          sn.holdRing.setAttribute('opacity', p.status === 'CUT_HOLD' ? '1' : '0');
+          sn.body.setAttribute('opacity', isClosed ? '1' : '0.68');
+          sn.stateTag.textContent = p.status === 'CUT_HOLD' ? 'HOLD' : p.status === 'GRIPPED' ? 'GRIP' : p.status === 'LOCKED' ? 'LOCK' : 'OPEN';
+
+          const chip = stateChips[idx];
+          if (p.status === 'CUT_HOLD') {
+            chip.textContent = 'HELD (CUT)';
+            chip.className = 'state-chip chip-cut-hold';
+          } else if (p.status === 'GRIPPED') {
+            chip.textContent = 'GRIPPED';
+            chip.className = 'state-chip chip-hold';
+          } else if (p.status === 'LOCKED') {
+            chip.textContent = 'LOCKED';
+            chip.className = 'state-chip chip-lock';
+          } else {
+            chip.textContent = 'RELEASED / RETURN';
+            chip.className = 'state-chip chip-open';
+          }
+
+          const tn = topNodes[idx];
+          const tx = 75 + ((p.x - X_LEFT) / STRAIGHT) * 440;
+          const clampedX = Math.max(60, Math.min(530, tx));
+          tn.g.setAttribute('opacity', (p.onUpper ? 1 : 0.25).toFixed(2));
+          tn.bar.setAttribute('x1', clampedX);
+          tn.bar.setAttribute('x2', clampedX);
+          tn.bar.setAttribute('stroke-width', isClosed ? '2.4' : '1.2');
+          tn.dotTop.setAttribute('cx', clampedX);
+          tn.dotBot.setAttribute('cx', clampedX);
+          tn.dotTop.setAttribute('stroke', p.status === 'CUT_HOLD' ? 'var(--svg-red)' : 'var(--svg-ink)');
+          tn.dotBot.setAttribute('stroke', p.status === 'CUT_HOLD' ? 'var(--svg-red)' : 'var(--svg-ink)');
+          tn.lblTop.setAttribute('x', clampedX);
+          tn.lblBot.setAttribute('x', clampedX);
+        });
+
+        topCutLine.setAttribute('stroke-width', st.isCutting ? '3.2' : '2');
+        topCutLine.setAttribute('stroke', 'var(--svg-red)');
+
+        const outLabel = PAIR_META[st.outId].label;
+        const inLabel = PAIR_META[st.inId].label;
+        syncSteps.forEach((el, i) => {
+          el.classList.toggle('active', simRunning && i === st.phaseStep);
+          el.classList.toggle('cut-phase', simRunning && i === 2 && st.phaseStep === 2);
+        });
+
+        if (!simRunning && !simHasStarted) {
+          stageTitle.textContent = 'Initial State — Ready';
+          stageDesc.textContent = 'C1+C2 hold the fabric edge at the grip zone. Click Start to begin synchronized spreading.';
+          stageBanner.style.borderLeftColor = 'var(--ice)';
+          handoverBadge.textContent = 'Ready';
+          handoverBadge.className = 'badge badge-idle mono';
+        } else if (!simRunning && simHasStarted) {
+          stageTitle.textContent = 'Simulation Paused';
+          stageDesc.textContent = `${outLabel} holds position. Click Start to resume synchronized operation.`;
+          handoverBadge.textContent = 'Paused';
+          handoverBadge.className = 'badge badge-pause mono';
+        } else if (st.phaseStep === 3) {
+          stageTitle.textContent = 'Cut Complete — Simultaneous Release';
+          stageDesc.textContent = `Previous cut finished at 100%; outgoing pair released immediately while ${outLabel} advances the new ply.`;
+          stageBanner.style.borderLeftColor = 'var(--svg-emerald)';
+          handoverBadge.textContent = 'Released @ Cut 100%';
+          handoverBadge.className = 'badge badge-live mono';
+        } else if (st.phaseStep === 2) {
+          stageTitle.textContent = 'Cutting (Clamps Locked)';
+          stageDesc.textContent = `${outLabel} and ${inLabel} hold the fabric securely while the cutter operates upstream of the grip zone.`;
+          stageBanner.style.borderLeftColor = 'var(--svg-red)';
+          handoverBadge.textContent = `Cut ${Math.round(st.cutProgress * 100)}% · Held`;
+          handoverBadge.className = 'badge badge-cut mono';
+        } else if (st.phaseStep === 1) {
+          stageTitle.textContent = 'Incoming Clamp Lock';
+          stageDesc.textContent = `${inLabel} grips at the start zone while ${outLabel} continues holding the fabric taut.`;
+          stageBanner.style.borderLeftColor = PAIR_META[st.inId].color;
+          handoverBadge.textContent = `${inLabel} Locked`;
+          handoverBadge.className = 'badge badge-live mono';
+        } else {
+          stageTitle.textContent = 'Fabric Spreading & Payout';
+          stageDesc.textContent = `${outLabel} pulls fabric forward continuously as supply roll unwinds and tension dancer stabilizes load.`;
+          stageBanner.style.borderLeftColor = PAIR_META[st.outId].color;
+          handoverBadge.textContent = `Pulling: ${outLabel}`;
+          handoverBadge.className = 'badge badge-live mono';
+        }
+
+        cycleClock.textContent = `${simTime.toFixed(1)} s`;
+        angleVal.textContent = `${Math.round(deg)}°`;
+        plyVal.textContent = rotPlies;
+
+        const models = computeModels();
+        let convX = 0;
+        if (!simRunning && !simHasStarted) {
+          convStatusText.textContent = 'Ready';
+          convStatusText.style.color = 'var(--svg-muted)';
+          rotStatusText.textContent = 'Ready';
+          rotStatusText.style.color = 'var(--svg-muted)';
+        } else if (simConvTime <= models.tFwd) {
+          convX = simConvTime / models.tFwd;
+          convStatusText.textContent = simRunning ? 'Forward Spread →' : 'Paused (Spread)';
+          convStatusText.style.color = 'var(--ice)';
+          rotStatusText.textContent = st.isCutting ? 'Cutting (Clamps Held)' : (simRunning ? 'Continuous Loop' : 'Paused');
+          rotStatusText.style.color = st.isCutting ? 'var(--svg-red)' : 'var(--svg-emerald)';
+        } else if (simConvTime <= models.tFwd + CONV_CUT_DWELL) {
+          convX = 1;
+          convStatusText.textContent = 'Stop / Cut Dwell';
+          convStatusText.style.color = 'var(--svg-red)';
+          rotStatusText.textContent = st.isCutting ? 'Cutting (Clamps Held)' : 'Continuous Loop';
+          rotStatusText.style.color = st.isCutting ? 'var(--svg-red)' : 'var(--svg-emerald)';
+        } else {
+          convX = 1 - (simConvTime - models.tFwd - CONV_CUT_DWELL) / models.tRet;
+          convStatusText.textContent = '← Empty Return';
+          convStatusText.style.color = 'var(--svg-amber)';
+          rotStatusText.textContent = st.isCutting ? 'Cutting (Clamps Held)' : 'Continuous Loop';
+          rotStatusText.style.color = st.isCutting ? 'var(--svg-red)' : 'var(--svg-emerald)';
+        }
+
+        const carPx = 36 + convX * 494;
+        convCarriage.setAttribute('transform', `translate(${carPx.toFixed(1)}, 40)`);
+        convProgressBar.setAttribute('width', (convX * 494).toFixed(1));
+
+        st.pairStates.forEach((p, idx) => {
+          const rx = 42 + ((p.x - X_LEFT) / STRAIGHT) * 516;
+          const ry = p.onUpper ? 142 : 158;
+          compNodes[idx].setAttribute('transform', `translate(${Math.max(38, Math.min(562, rx)).toFixed(1)}, ${ry})`);
+        });
+
+        convPlyCount.textContent = simConvPlies;
+        rotPlyCount.textContent = rotPlies;
+      }
+
+      // ==========================================================
+      // EFFICIENCY RACE RENDER
+      // ==========================================================
+      function renderEfficiencyRace() {
+        const m = computeModels();
+        const tc = effConv.t;
+        let pc = 0, labelC = '';
+        if (tc <= m.tFwd) {
+          pc = tc / m.tFwd;
+          labelC = 'Spreading →';
+        } else if (tc <= m.tFwd + CONV_CUT_DWELL) {
+          pc = 1;
+          labelC = 'Cutting...';
+        } else {
+          pc = 1 - (tc - m.tFwd - CONV_CUT_DWELL) / m.tRet;
+          labelC = '← Empty return';
+        }
+        eff.fillConv.style.width = `${(pc * 100).toFixed(1)}%`;
+        eff.runConv.style.left = `${(3 + pc * 94).toFixed(1)}%`;
+        eff.stateConv.textContent = labelC;
+        eff.scoreConv.textContent = `${effConv.plies}`;
+
+        const pcRot = Math.min(1, effRotC.t / m.tRot);
+        eff.fillRotC.style.width = `${(pcRot * 100).toFixed(1)}%`;
+        eff.runRotC.style.left = `${(3 + pcRot * 94).toFixed(1)}%`;
+        eff.stateRotC.textContent = 'Non-stop →';
+        eff.scoreRotC.textContent = `${effRotC.plies}`;
+      }
+
+      // ==========================================================
+      // UNIFIED ANIMATION LOOP
+      // ==========================================================
+      function tick(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        const models = computeModels();
+
+        if (simRunning) {
+          simTime += dt;
+          const loopFreq = 1 / (3 * models.tRot);
+          const dPhase = dt * loopFreq;
+          const nextPhase = (phase + dPhase) % 1;
+          const dPx = dPhase * PERIM;
+          fabricDispPx += dPx;
+
+          const curSubFrac = (phase * 3) % 1;
+          if (curSubFrac >= CUT_START) {
+            rollAngleDeg += dPx * 0.45;
+            rewindAngleDeg -= dPx * 1.4;
+          } else {
+            rollAngleDeg += dPx * 1.55;
+            rewindAngleDeg += dPx * 0.9;
+          }
+
+          phase = nextPhase;
+          const newSubCycle = Math.floor(phase * 3);
+          if (newSubCycle !== prevSubCycle) {
+            rotPlies += 1;
+            releaseFlashTimer = 0.45;
+            prevSubCycle = newSubCycle;
+          }
+          if (releaseFlashTimer > 0) releaseFlashTimer = Math.max(0, releaseFlashTimer - dt);
+
+          simConvTime += dt;
+          if (simConvTime >= models.tConv) {
+            simConvTime -= models.tConv;
+            simConvPlies += 1;
+          }
+        }
+
+        if (effRunning && activeView === 'efficiency') {
+          const effDt = dt * 1.4;
+          effConv.t += effDt;
+          if (effConv.t >= models.tConv) {
+            effConv.t -= models.tConv;
+            effConv.plies++;
+          }
+          effRotC.t += effDt;
+          if (effRotC.t >= models.tRot) {
+            effRotC.t -= models.tRot;
+            effRotC.plies++;
+          }
+        }
+
+        if (activeView === 'simulator') renderSimulator();
+        else renderEfficiencyRace();
+
+        requestAnimationFrame(tick);
+      }
+
+      // ==========================================================
+      // CONTROLS & EVENT LISTENERS
+      // ==========================================================
+      function setSimRunningUI() {
+        simRunning = true;
+        simHasStarted = true;
+        statusBadge.textContent = 'RUNNING';
+        statusBadge.className = 'badge badge-live';
+        btnStart.disabled = true;
+        btnPause.disabled = false;
+        updateHeaderUI();
+      }
+
+      function setSimPausedUI() {
+        simRunning = false;
+        statusBadge.textContent = 'PAUSED';
+        statusBadge.className = 'badge badge-pause';
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        updateHeaderUI();
+      }
+
+      function resetSimulator() {
+        simRunning = false;
+        simHasStarted = false;
+        phase = 0;
+        simTime = 0;
+        fabricDispPx = 0;
+        rollAngleDeg = 0;
+        rewindAngleDeg = 0;
+        rotPlies = 0;
+        simConvPlies = 0;
+        simConvTime = 0;
+        prevSubCycle = 0;
+        releaseFlashTimer = 0;
+        statusBadge.textContent = 'READY';
+        statusBadge.className = 'badge badge-idle';
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        updateHeaderUI();
+        renderSimulator();
+      }
+
+      function resetEfficiency() {
+        effConv = { t: 0, plies: 0 };
+        effRotC = { t: 0, plies: 0 };
+        renderEfficiencyRace();
+      }
+
+      btnHeroStart.addEventListener('click', () => {
+        if (activeView === 'simulator') {
+          if (simRunning) setSimPausedUI();
+          else setSimRunningUI();
+        } else {
+          effRunning = !effRunning;
+          eff.toggleBtn.querySelector('span').textContent = effRunning ? 'Pause' : 'Play';
+          updateHeaderUI();
+        }
+      });
+
+      btnStart.addEventListener('click', setSimRunningUI);
+      btnPause.addEventListener('click', setSimPausedUI);
+      btnReset.addEventListener('click', resetSimulator);
+
+      eff.toggleBtn.addEventListener('click', () => {
+        effRunning = !effRunning;
+        eff.toggleBtn.querySelector('span').textContent = effRunning ? 'Pause' : 'Play';
+        updateHeaderUI();
+      });
+      eff.resetBtn.addEventListener('click', resetEfficiency);
+
+      // Synced Lay Length Buttons across BOTH views
+      document.querySelectorAll('.len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          layLen = Number(btn.dataset.len);
+          updateAllStaticMetrics();
+          resetEfficiency();
+          if (activeView === 'simulator') renderSimulator();
+          else renderEfficiencyRace();
+        });
+      });
+
+      // Synced Speed Sliders across BOTH views
+      function handleSpeedChange(val) {
+        speedMMin = Number(val);
+        speedSlider.value = String(speedMMin);
+        eff.speedSlider.value = String(speedMMin);
+        updateAllStaticMetrics();
+        if (activeView === 'simulator') renderSimulator();
+        else renderEfficiencyRace();
+      }
+      speedSlider.addEventListener('input', e => handleSpeedChange(e.target.value));
+      eff.speedSlider.addEventListener('input', e => handleSpeedChange(e.target.value));
+
+      // Unified Theme Toggle
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        if (iconSun) iconSun.classList.toggle('hidden', !dark);
+        if (iconMoon) iconMoon.classList.toggle('hidden', dark);
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('rotary-sim-theme');
+        applyTheme(savedTheme ? savedTheme === 'dark' : true);
+      } catch (_) {
+        applyTheme(true);
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        applyTheme(nextDark);
+        try {
+          localStorage.setItem('rotary-sim-theme', nextDark ? 'dark' : 'light');
+        } catch (_) {}
+        if (activeView === 'simulator') renderSimulator();
+        else renderEfficiencyRace();
+      });
+
+      // Initial render
+      updateAllStaticMetrics();
+      renderSimulator();
+      renderEfficiencyRace();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
